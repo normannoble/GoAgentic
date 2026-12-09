@@ -474,6 +474,8 @@ Plugin users get a new version only when `version` in `.claude-plugin/plugin.jso
 ./release.sh minor    # or major, or an exact version like 1.4.0
 ```
 
+On a machine that cannot push (a sandbox without push credentials), run the steps apart: `./release.sh prepare [minor]` bumps, validates and commits there; `./release.sh publish` pushes the release commit from wherever the credentials are; `./release.sh install` updates the plugin on each machine that uses it.
+
 Then restart Claude Code. The Go installer has its own release flow (below); a plugin release does not publish a binary.
 
 ## Developing the framework without the plugin (symlinks)
