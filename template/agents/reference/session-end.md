@@ -21,6 +21,15 @@ Scan the full conversation and identify:
 - Peer replies (`/agents:ask`) used this session that settled something lasting: each gets a line in the session memory, tracker or (for a lead) outcome file — the reply file alone is not memory (`reference/peer.md`)
 - **Session focus reconciliation:** Which declared focus items were addressed? Which were not, and why? Did any side topics emerge that need P1/P2 actions?
 
+**If the session was compacted, review the part you only hold as a summary.** A harness that compacts a long session keeps only a summary of its early part, and a wrap that works from the summary quietly misses early decisions, slips and things sent. So before writing anything below, check whether this session was compacted; if it was, read what was said before the compaction and scan it as well. A task session's wrap (Steps 1–7) does the same.
+
+| Harness | Check | Read the early part |
+|---------|-------|---------------------|
+| Claude Code | `python3 <plugin root>/scripts/session-digest.py --check` (exit 0 = compacted) | `python3 <plugin root>/scripts/session-digest.py`: the principal's messages and your replies before the last compaction, no tool output (about 30–40 KB for a long session) |
+| Others | The harness's own compaction notice, if any | Its transcript, if it keeps one; otherwise say in the session memory that the early part was reviewed from the summary only |
+
+`<plugin root>` is the folder that holds this file's `template/` (`.../agents/<version>/`). In copied mode there is no script: read the transcript as for other harnesses. The script reads `$CLAUDE_SESSION_ID`; pass the session ID as an argument if that is empty (Step 4 says how to find it).
+
 ### Step 2: Update action tracker
 
 Update `actions.md`. Rows should already be current, since the tracker is updated as items change (master § actions.md); this step catches what was missed:

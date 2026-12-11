@@ -318,6 +318,10 @@ Startup is quiet: the agent batches its reads and says nothing until the load is
 
 Leave a session open for two days and the agent still thinks it is two days ago. The plugin ships a hook that runs on every prompt and, when the idle gap passes a limit (`gap-notice:` in `agents/CONVENTIONS.md`, default `2h`, `off` to disable), tells the agent the current time and how long passed. The agent then states the gap and offers to wrap the old session first. Nothing runs while you are away, and nothing wraps without you.
 
+### Wrapping after a compaction
+
+A long session gets compacted: the agent keeps only a summary of its early part. The wrap (`reference/session-end.md` Step 1) checks for that and reads what was said before the compaction, so early decisions are not lost from the session memory. In Claude Code the plugin's `scripts/session-digest.py` does it from the session transcript: `--check` says whether the session compacted, and with no flag it prints the principal's messages and the agent's replies from before the last compaction, without tool output.
+
 ### Four Session Types
 
 | Type | Who starts it | Context | May write |
