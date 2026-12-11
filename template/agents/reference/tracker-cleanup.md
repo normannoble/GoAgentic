@@ -30,17 +30,19 @@ Check each row against its sources: other agents' trackers for shared items, ext
 7. **Steps that belong to a parent item.** Several rows that all happen as part of one larger piece of work: fold them into that row.
 8. **An answer only {{PRINCIPAL}} has, unasked.** An item idle for weeks for want of a one-word decision. It becomes a question in step 4.
 9. **A stale description.** A row that names a roster, a plan or a count that has since changed (a team-design row listing 2 of the 4 agents built).
+10. **Fails the item test** (master § The item test). No action within about 30 days and no real date; an idea, watch or someday item; no done-state you can write. A `Waiting on` someone else with no chase date gets one. A `Waiting on {{PRINCIPAL}}` with no recommendation or default gets both written by you: that is a re-status, not a question.
+11. **A condition that has come true.** A `Drop if:` that now holds, or a rule-3 default whose date has passed.
 
-Sort every row you would change into one of: **close**, **merge**, **re-status**, **re-prioritise**, or **question** (only {{PRINCIPAL}} can decide it).
+Sort every row you would change into one of: **close**, **merge**, **re-status**, **re-prioritise**, **to ideas**, or **question** (only {{PRINCIPAL}} can decide it).
 
 **3. Apply your own changes**
 
-Apply every close, merge, re-status and re-prioritise yourself. A closed row moves to Completed with its reason (`superseded by #N`, `merged into #N`). A merge keeps the older number, folds the other row's detail into it, and closes the other. A standing rule moves to standing memory before its row closes.
+Apply every close, merge, re-status, re-prioritise and to-ideas yourself. A closed row moves to Completed with its reason (`superseded by #N`, `merged into #N`, `Drop if met`). A to-ideas row moves to `ideas.md` (master § The item test) with the test it failed. A passed default is applied as written, within your autonomy, and reported in step 4. A merge keeps the older number, folds the other row's detail into it, and closes the other. A standing rule moves to standing memory before its row closes.
 
 **4. Bring {{PRINCIPAL}} one report**
 
-1. One table of the changes you made: `#`, change (close / merge / re-status / re-prioritise), and why, in a few words.
-2. Then **all** the questions in one numbered batch, each with your recommendation, so {{PRINCIPAL}} can answer `1 yes, 2 no, 3 as you say`.
+1. One table of the changes you made: `#`, change (close / merge / re-status / re-prioritise / to ideas / default applied), and why, in a few words.
+2. Then **all** the questions in one numbered batch, each with your recommendation and the default you will apply if there is no answer in 30 days, so {{PRINCIPAL}} can answer `1 yes, 2 no, 3 as you say`.
 
 Never drip the questions one at a time across the session.
 

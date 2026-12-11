@@ -87,6 +87,7 @@ agents/<agent-name>/
 │   └── scheduled/       # Scheduler inbox (only agents with scheduled tasks)
 ├── reference/           # Situational rules and exact detail, read on demand (created when first needed)
 ├── items/               # Per-item history notes the tracker points to, never read at startup (created when first needed)
+├── ideas.md             # Ideas, watches and someday items that fail the item test; not counted, never read at startup (created when first needed)
 ├── peer/                # Agent-to-agent exchanges and work orders (created on demand by /agents:ask, /agents:delegate)
 ├── outcomes/            # Leads only: one file per outcome the principal approved (reference/task.md § 2)
 └── playbooks/           # Repeatable procedures with defined execution modes
@@ -157,7 +158,7 @@ Single standing file — the agent's running to-do list. Always current, updated
 
 **The Action cell starts with a bold title, then one sentence saying what the item is for.** {{PRINCIPAL}} reads these cold on the dashboard, with none of the agent's context, so write both for someone who has never seen the item.
 
-- **The title** says what the item is or what done looks like, in plain words: outcome-first where it fits (`**Cut the CRM to 100 paid seats**`, not `**CRM access policy**`; `**Keep the build server's disk below 85%**`, not `**build server disk headroom**`). 3–8 words, under 60 characters. It names the work, not its state, so it carries no dates or status words (`**Wave 2 partner follow-ups**`, not `**Waiting on replies for wave 2 (09-28)**`).
+- **The title** says what done looks like, in plain words (the item test, rule 4): outcome-first (`**Cut the CRM to 100 paid seats**`, not `**CRM access policy**`; `**Keep the build server's disk below 85%**`, not `**build server disk headroom**`). 3–8 words, under 60 characters. It names the work, not its state, so it carries no dates or status words (`**Wave 2 partner follow-ups**`, not `**Waiting on replies for wave 2 (09-28)**`).
 - **The description** follows after ` — `: one sentence, ending in a full stop, on what the item is for or why it exists, not where it stands (`**Sign the Acme contract** — The MSA and first SOW that let Acme's pilot start in November. v0.5 review copies with Dario …`). Under 160 characters. It replaces background the cell already carries; it does not add to it, so the cell stays near 300 characters.
 
 The title is the item's headline wherever it is shown in short (`goagentic dash`, `/agents:status`, `/agents:next`); the web dashboard shows the description under it. Without a title, tools guess a headline from the cell. Rows without them still work; add both when you next touch the row (`reference/session-end.md` § Step 2) or at the sweep.
@@ -196,10 +197,23 @@ Examples: `In progress — draft 2 of 3`, `Waiting on Dario — tech = 25 seats 
 
 Session memories reference `actions.md` for action items rather than duplicating them. This prevents action items from being lost in old session logs.
 
+#### The item test
+
+An item belongs in `actions.md` only if it passes all four:
+
+1. **Someone will act on it within about 30 days, or it has a real date.** A `Waiting on <someone else>` item counts when it carries a chase date in Due/Target (`chase YYYY-MM-DD`).
+2. **It is not an idea, a watch or a someday item.** Those go to `ideas.md` (below).
+3. **If it waits on {{PRINCIPAL}}, it names the one decision, the agent's recommendation and a default**: what the agent will do if {{PRINCIPAL}} says nothing for 30 days. The Status reads `Waiting on <first name> — <decision>? Rec: <answer>. Default <YYYY-MM-DD>: <answer>`. The default must be within the agent's own autonomy for that action; where it is not (L1, anything external or irreversible), the default is to park the item or move it to `ideas.md`. At the first sweep after the date, the agent applies the default and reports it. An item that cannot name one decision is the agent's own homework, not a wait on {{PRINCIPAL}}: re-status it.
+4. **It has a definition of done.** The title states the done-state. If the agent cannot write one, the entry is an idea. An optional `Drop if: <checkable condition>` at the end of the Status note lets the sweep close the item without asking (`Parked — Drop if: no reply from Dario by 2027-02-28`).
+
+An item that fails moves to `ideas.md` or closes. Nothing is deleted. The weekly sweep applies the test (`reference/tracker-cleanup.md`); new items meet it when they are added.
+
+**`ideas.md`** sits beside `actions.md`, created when first needed. It is not read at startup, not counted, and not on the dashboard. Format: a `# <Name> — Ideas` heading, the line `Not counted and not on the dashboard. An idea moves back to actions.md when it gets a date or someone will act on it within 30 days. Nothing here is deleted.`, then one table `| # | Idea | Moved | Why |`. An idea keeps its tracker number, title, description and `items/` pointer; Moved is the date, Why the test it failed. When it returns to the tracker it keeps its number.
+
 #### Tracker Hygiene
 
 1. **No ghosts in Open.** When an item completes, move it to Completed and delete the row from Open. No strikethrough-then-leave-it pattern. The Open section must be a reliable list of live work.
-2. **Weekly sweep.** Once per `sweep-cadence` (default weekly), run a full pass over the tracker: `reference/tracker-cleanup.md`, which reads every Open row against what is true now, applies the agent's own fixes, and brings {{PRINCIPAL}} one table of changes and one batch of questions. It ends by setting `Last swept:` to today. {{PRINCIPAL}} can also ask for one at any time with `sweep` (§ Shorthand).
+2. **Weekly sweep.** Once per `sweep-cadence` (default weekly), run a full pass over the tracker: `reference/tracker-cleanup.md`, which reads every Open row against what is true now and against the item test, applies the agent's own fixes, and brings {{PRINCIPAL}} one table of changes and one batch of questions. It ends by setting `Last swept:` to today. {{PRINCIPAL}} can also ask for one at any time with `sweep` (§ Shorthand).
 3. **Priority sections.** Structure the Open table with P1 / P2 / P3 sub-sections. Flat lists don't scale past ~30 items.
 4. **Archive completed items monthly.** The Completed table keeps only the last 30 days. Older items move to `actions-archive.md` in the same directory — same table format, out of the startup read path. Create the archive file when the agent is created; first archival happens when items age past 30 days.
 
@@ -381,7 +395,7 @@ This declaration becomes the session's compass. Everything that follows is measu
 
 - **`#N?`** (e.g. `#23?`): what does tracker item N need from {{PRINCIPAL}}? Answer with the specific decisions or actions, each with a recommendation. If it needs nothing from {{PRINCIPAL}}, say who or what it is waiting on, and fix the item's status if it wrongly says `Waiting on <{{PRINCIPAL}}'s first name>`.
 - **`sweep`**: run the full tracker sweep now (`reference/tracker-cleanup.md`): every Open row checked against what is true now, the agent's own fixes applied, then one table of changes and one numbered batch of questions, each with a recommendation. Sets `Last swept:` when done.
-- **`mine?`**: list every open item in this agent's tracker that is waiting on {{PRINCIPAL}}, one line each with the one thing it needs, quickest first. Check each against its cell as you go: an item that is really waiting on someone or something else gets its status fixed and is left off the list.
+- **`mine?`**: list every open item in this agent's tracker that is waiting on {{PRINCIPAL}}, one line each with the one decision it needs, the recommendation and the default date (§ The item test, rule 3), quickest first. Check each against its cell as you go: an item that is really waiting on someone or something else gets its status fixed and is left off the list.
 
 A wrong `Waiting on` sends {{PRINCIPAL}} chasing items nobody needs them for, and the dashboard lists it under the wrong person, so correct it on the spot (an edit to your own tracker).
 
