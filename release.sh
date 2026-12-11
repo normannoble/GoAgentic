@@ -92,7 +92,8 @@ install() {
 }
 
 case "${1:-}" in
-  prepare) shift; prepare "$@" ;;
+  prepare) shift; prepare "$@"
+    echo "no push credentials here? ask for a host publish of sha $(git rev-parse --short HEAD) instead" ;;
   publish) publish ;;
   install) install ;;
   -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
