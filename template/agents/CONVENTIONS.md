@@ -17,7 +17,7 @@ This master is shared. A workspace's `agents/CONVENTIONS.md` carries frontmatter
 | `harness` | `claude` | The coding-agent CLI that runs unattended ticks and peer panes, and that `goagentic dash` opens agents in: `claude`, `codex`, `gemini`, `opencode`, `pi`, or `cursor`. An agent's `context.md` may set its own `harness:` for peer panes and the dashboard (see § context.md). Interactive sessions work from any harness that has the framework commands installed (see § Invocation). |
 | `model` | *(the CLI's default)* | The model ticks and peer panes run on, passed to the harness as `--model <value>` in that CLI's own syntax (`claude-sonnet-5-5`, `gpt-5`, `openrouter/qwen/qwen3-coder`). An agent's `context.md` may set its own `model:` for peer panes. OpenRouter is a model provider, not a harness: reach it through `opencode` or `pi`. |
 | `task-limit` | `3` | How many delegated tasks one lead may have in flight at once (§ Session Types, `reference/task.md`). |
-| `sweep-cadence` | `weekly` | How often each agent runs a full tracker sweep (`weekly` or `fortnightly`). An agent whose `Last swept:` date is older than this proposes `sweep` in its Session Priority Declaration (§ Tracker Hygiene). |
+| `sweep-cadence` | `weekly` | How often each agent runs a full tracker sweep: `weekly` (7 days), `fortnightly` (14) or `monthly` (30). An agent whose `Last swept:` date is older than this, or whose tracker has an open finding against it, proposes `sweep` in its Session Priority Declaration (§ Tracker Hygiene). |
 | `task-timebox` | `4h` | How long one delegated task may run before the lead stops it and brings it to {{PRINCIPAL}}; only {{PRINCIPAL}} extends it (`reference/task.md`). |
 
 **Optional `## Agent creation` section.** Steps a workspace adds to every agent `/agents:new` creates: files beyond the standard set, a required field, an external setup step. `/agents:new` runs them in Phase 6 after its own steps, and Phase 7 checks they were done. Write each step as an outcome and name where it lands, for example:
@@ -41,11 +41,12 @@ Long procedures live beside this file in `reference/`. In plugin mode that is `$
 | `tooling.md` | Creating an agent, adding a tool, or unsure of a tool action's level |
 | `playbooks.md` | Writing or editing a playbook |
 | `autonomy-format.md` | Creating an agent or restructuring `autonomy.md` |
-| `tracker-cleanup.md` | The tracker sweep: `sweep`, a due weekly sweep, or asked to clean up the action tracker |
+| `tracker-cleanup.md` | The tracker sweep: `sweep`, a due sweep, or asked to clean up the action tracker |
 | `index-maintenance.md` | Updating an INDEX.md at session end |
 | `peer.md` | Asking another agent for something (`/agents:ask`), running as a peer session, or anything Herdr |
 | `task.md` | Setting up a lead, delegating work (`/agents:delegate`), or running as a task session |
 | `t3.md` | Running inside T3 Code (`T3CODE_CLI_PATH` set): how the Herdr steps in `peer.md` and `task.md` map onto T3 threads |
+| `rules.md` | Building a tool that checks workspaces, or changing a rule in this file: every rule with its mechanical check, and the main conventions with their intent |
 
 ---
 
@@ -206,14 +207,14 @@ An item belongs in `actions.md` only if it passes all four:
 3. **If it waits on {{PRINCIPAL}}, it names the one decision, the agent's recommendation and a default**: what the agent will do if {{PRINCIPAL}} says nothing for 30 days. The Status reads `Waiting on <first name> — <decision>? Rec: <answer>. Default <YYYY-MM-DD>: <answer>`. The default must be within the agent's own autonomy for that action; where it is not (L1, anything external or irreversible), the default is to park the item or move it to `ideas.md`. At the first sweep after the date, the agent applies the default and reports it. An item that cannot name one decision is the agent's own homework, not a wait on {{PRINCIPAL}}: re-status it.
 4. **It has a definition of done.** The title states the done-state. If the agent cannot write one, the entry is an idea. An optional `Drop if: <checkable condition>` at the end of the Status note lets the sweep close the item without asking (`Parked — Drop if: no reply from Dario by 2027-02-28`).
 
-An item that fails moves to `ideas.md` or closes. Nothing is deleted. The weekly sweep applies the test (`reference/tracker-cleanup.md`); new items meet it when they are added.
+An item that fails moves to `ideas.md` or closes. Nothing is deleted. The regular sweep applies the test (`reference/tracker-cleanup.md`); new items meet it when they are added.
 
 **`ideas.md`** sits beside `actions.md`, created when first needed. It is not read at startup, not counted, and not on the dashboard. Format: a `# <Name> — Ideas` heading, the line `Not counted and not on the dashboard. An idea moves back to actions.md when it gets a date or someone will act on it within 30 days. Nothing here is deleted.`, then one table `| # | Idea | Moved | Why |`. An idea keeps its tracker number, title, description and `items/` pointer; Moved is the date, Why the test it failed. When it returns to the tracker it keeps its number.
 
 #### Tracker Hygiene
 
 1. **No ghosts in Open.** When an item completes, move it to Completed and delete the row from Open. No strikethrough-then-leave-it pattern. The Open section must be a reliable list of live work.
-2. **Weekly sweep.** Once per `sweep-cadence` (default weekly), run a full pass over the tracker: `reference/tracker-cleanup.md`, which reads every Open row against what is true now and against the item test, applies the agent's own fixes, and brings {{PRINCIPAL}} one table of changes and one batch of questions. It ends by setting `Last swept:` to today. {{PRINCIPAL}} can also ask for one at any time with `sweep` (§ Shorthand).
+2. **Regular sweep.** Once per `sweep-cadence` (default weekly), run a full pass over the tracker: `reference/tracker-cleanup.md`, which reads every Open row against what is true now and against the item test, applies the agent's own fixes, and brings {{PRINCIPAL}} one table of changes and one batch of questions. It ends by setting `Last swept:` to today. {{PRINCIPAL}} can also ask for one at any time with `sweep` (§ Shorthand). An open finding filed against the tracker also makes a sweep due; the sweep closes the finding when it has dealt with it.
 3. **Priority sections.** Structure the Open table with P1 / P2 / P3 sub-sections. Flat lists don't scale past ~30 items.
 4. **Archive completed items monthly.** The Completed table keeps only the last 30 days. Older items move to `actions-archive.md` in the same directory — same table format, out of the startup read path. Create the archive file when the agent is created; first archival happens when items age past 30 days.
 
@@ -380,7 +381,7 @@ When the session runs inside [Herdr](https://herdr.dev) (`HERDR_ENV=1`), the rou
 Agents have a natural tendency toward recency bias — prioritising whatever was discussed most recently over items that may actually be more important. These mechanics counteract that.
 
 At the start of every session (after loading context), the agent:
-1. Reviews `actions.md` and identifies the top priorities (P1 items first, then P2). If the `Last swept:` date is older than the workspace's `sweep-cadence` (default weekly), or the line is missing, include a tracker **sweep** in the proposed focus (§ Tracker Hygiene rule 2)
+1. Reviews `actions.md` and identifies the top priorities (P1 items first, then P2). If the `Last swept:` date is older than the workspace's `sweep-cadence` (default weekly), or the line is missing, or an open item in your own tracker reports a problem with the tracker itself (a finding someone filed against it), include a tracker **sweep** in the proposed focus (§ Tracker Hygiene rule 2)
 2. Checks for inbound communications on the workspace's `inbound` channel (frontmatter; see `tools.md` for the triage command). If messages exist, factor them into the priority assessment — a message from a stakeholder may elevate or introduce a priority. If no inbound channel is configured or the inbox is empty, move on silently.
 3. Reconciles in-flight {{PRINCIPAL}}-owned items. If `actions.md` lists items owned by {{PRINCIPAL}} that are *in progress* or otherwise time-sensitive, and inbound messages haven't already updated them, asks {{PRINCIPAL}} for a fresh status before declaring session focus. The tracker is updated by the owning agent at session close, but {{PRINCIPAL}} may have made progress between sessions that the tracker does not reflect. Reconciling first prevents stale-state-driven session focus.
 4. Includes any playbooks flagged by the trigger check (startup step 15) — cadenced playbooks that are due this session

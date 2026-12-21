@@ -41,7 +41,7 @@ Always name the **single biggest file** and its share. That is the fix.
 - ❌ file > 40 KB; ⚠️ > 20 KB.
 - ❌ the `Last reviewed:` line is longer than 600 characters, or contains "Prior review" more than once. Session narrative has been stuffed into the header; it belongs in `memory/sessions/` (one file per session) with the header cut to one line.
 - ⚠️ no `Last reviewed:` line; ⚠️ its date is > 14 days old; ❌ > 45 days old.
-- ℹ️ no `Last swept:` line (never swept), or its date is older than twice the workspace's `sweep-cadence` (default weekly, so 14 days): suggest `/agents:start <name> sweep`.
+- ℹ️ no `Last swept:` line (never swept), or its date is older than twice the workspace's `sweep-cadence` (weekly 14 days, the default; fortnightly 28; monthly 60): suggest `/agents:start <name> sweep`.
 - ⚠️ Open section has no `### P1` / `### P2` / `### P3` sub-sections.
 - ⚠️ more than 8 open P1 rows (count table rows under `### P1` before the next heading).
 - ⚠️ Open contains struck-through rows: the Action cell starts with `~~` (a done item left in Open). Strikethrough inside a live item's text (`~~algorithm HTML~~ (received) + SQL source`) is fine.
@@ -69,7 +69,7 @@ Always name the **single biggest file** and its share. That is the fix.
 - ❌ a path under `## Startup Context` in `context.md` that does not exist. Skip placeholder bullets such as `(none yet …)`. ⚠️ a bullet there that is not a workspace path at all (a URL, a wiki page name, prose): the agent cannot load it at startup; move it to the body of `context.md`.
 - ⚠️ the agent's directory name is not spelled exactly like its name in `name.md` (the `# <Name> — Name` heading), case included: e.g. `agents/chrys/` for **Chrys**. Lookups still work (they ignore case), but the folder should match the name. Fix: the owner runs `git mv agents/<old> agents/<Name>` (on macOS through a temporary name: case-only renames need two steps) and updates live paths that use the old spelling; old session memories can stay.
 - ⚠️ a path under `## Startup Context` points into the agent's `reference/` (reference files are read on demand, never at startup).
-- ⚠️ `memory/scheduled/inbox.md` exists and has `UNPROCESSED` entries (count them). Count only entry headings (`### <timestamp> — <task> — UNPROCESSED` with a real date); the file's format header mentions the word too, and that is not an entry.
+- ⚠️ `memory/scheduled/inbox.md` exists and has `UNPROCESSED` entries (count them). Count only entry headings (`##` or `###`, `<timestamp> — <task> — UNPROCESSED` with a real date); the file's format header mentions the word too, and that is not an entry.
 - ⚠️ `peer/` has more than 10 files (fix: tracker cleanup archives them; `peer/archive/` is not counted), or any file with `status: open` older than 7 days (an exchange that failed or a handover nobody picked up; if the file already holds a reply, only its status is stale). Name the `needs-principal` files: they wait on the principal.
 - ⚠️ `lead:` in `context.md` names an agent that is missing or retired, or the agent itself: its lead cannot delegate to it (fix: correct the key or remove it).
 - ⚠️ a work order (`peer/*.md` with `type: task`) in `working`, `question` or `review` for more than 3 days, or in `needs-principal` (name it: it waits on the principal). A `working` order whose `task_pane` is not in `herdr agent list` (Herdr only) lost its pane: the lead re-prompts or stops it (`reference/task.md` § 6).

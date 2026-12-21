@@ -4,7 +4,7 @@ Reference for `agents/CONVENTIONS.md` (the master). Loaded on demand, not at sta
 
 #### Tracker Sweep Procedure
 
-Run it when {{PRINCIPAL}} types `sweep` or asks you to review or clean up your action tracker, and once per `sweep-cadence` (default weekly) when your startup proposes it (master § Tracker Hygiene rule 2). It is your own tracker, so you fix what you can yourself and bring {{PRINCIPAL}} only the decisions. Nothing is deleted, only moved, and nothing is committed until your session close, so {{PRINCIPAL}} can reverse any change.
+Run it when {{PRINCIPAL}} types `sweep` or asks you to review or clean up your action tracker, and once per `sweep-cadence` (default weekly) or when an open finding has been filed against your tracker, when your startup proposes it (master § Tracker Hygiene rule 2). A finding counts as dealt with when the sweep has fixed what it reports or recorded why not; then close it. It is your own tracker, so you fix what you can yourself and bring {{PRINCIPAL}} only the decisions. Nothing is deleted, only moved, and nothing is committed until your session close, so {{PRINCIPAL}} can reverse any change.
 
 **1. Tidy the format**
 
