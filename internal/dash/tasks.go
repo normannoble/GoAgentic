@@ -103,7 +103,10 @@ type taskAgent struct {
 	ws   *Workspace
 	a    *Agent
 	hash string
-	rows map[string]openRow
+	// generated: actions.md is generated from an outside tracker, so the
+	// view offers no edits (they would be overwritten at the next sync).
+	generated bool
+	rows      map[string]openRow
 	// avatar links the agent's image, "" for none (web_avatar.go).
 	avatar string
 	// live is its session: working, idle, prompt, or "" when off.
@@ -174,6 +177,7 @@ func (s *webServer) loadTasks(only string, live bool) ([]*Workspace, []*taskAgen
 			ta := &taskAgent{ws: ws, a: a, rows: map[string]openRow{}, avatar: avatarURL(ws.Name, a.Name, a.Dir), live: liveState(a)}
 			if data, err := os.ReadFile(filepath.Join(a.Dir, "actions.md")); err == nil {
 				ta.hash = trackerHash(data)
+				_, ta.generated = generatedFrom(string(data))
 				a.Open = parseActions(string(data)).open
 				for _, r := range openRows(string(data)) {
 					ta.rows[strings.TrimPrefix(r.get("#"), "#")] = r
@@ -380,7 +384,7 @@ func (ta *taskAgent) row(it Item, back string) taskRow {
 	}
 
 	tr.rank = priorityRank(it.Priority)*10 + btoi(!tr.Late)
-	if ok && ta.hash != "" {
+	if ok && ta.hash != "" && !ta.generated {
 		tr.Edit = makeTaskEdit(ws, a, id, ta.hash, back, raw)
 	}
 	return tr

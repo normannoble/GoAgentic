@@ -1269,3 +1269,33 @@ func TestTasksReplyChatOrInbox(t *testing.T) {
 		t.Errorf("inbox = %s, images = %v", data, shots)
 	}
 }
+
+func TestGeneratedTrackerRefusesEdits(t *testing.T) {
+	gen := strings.Replace(backlogTracker, "# Actions\n", "# Actions\n\n<!-- Generated from Plane by goagentic-issues: do not edit. Change items with `goagentic-issues add|update|close|meta`, then `sync`. -->\n", 1)
+	if gen == backlogTracker {
+		t.Fatal("fixture: marker not inserted")
+	}
+	if src, ok := generatedFrom(gen); !ok || src != "Plane" {
+		t.Errorf("generatedFrom = %q, %v; want Plane, true", src, ok)
+	}
+	if _, ok := generatedFrom(backlogTracker); ok {
+		t.Error("a hand-kept tracker is not generated")
+	}
+	if _, err := EditTrackerRow(gen, RowEdit{ID: "2", Status: strp("Parked")}); err == nil || !strings.Contains(err.Error(), "change #2 in Plane") {
+		t.Errorf("EditTrackerRow on a generated tracker: %v", err)
+	}
+	if _, err := MoveToCompleted(gen, "#12", time.Date(2026, 11, 9, 0, 0, 0, 0, time.UTC)); err == nil || !strings.Contains(err.Error(), "change #12 in Plane") {
+		t.Errorf("MoveToCompleted on a generated tracker: %v", err)
+	}
+	bare := strings.Replace(backlogTracker, "# Actions\n", "# Actions\n<!-- generated: do not edit -->\n", 1)
+	if src, ok := generatedFrom(bare); !ok || src != "" {
+		t.Errorf("a marker without a source: %q, %v", src, ok)
+	}
+	if _, err := EditTrackerRow(bare, RowEdit{ID: "2", Status: strp("Parked")}); err == nil || !strings.Contains(err.Error(), "at its source") {
+		t.Errorf("no source named: %v", err)
+	}
+	deep := backlogTracker + "\n" + strings.Repeat("x\n", 12) + "<!-- Generated from Plane: do not edit -->\n"
+	if _, ok := generatedFrom(deep); ok {
+		t.Error("a marker below the first ten lines is not the header")
+	}
+}

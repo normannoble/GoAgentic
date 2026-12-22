@@ -147,6 +147,9 @@ func cellText(v string) string {
 // row's cell count is not its header's, or when a field to change has no
 // column. Only the changed cells' bytes differ in the result.
 func EditTrackerRow(text string, e RowEdit) (string, error) {
+	if err := refuseGenerated(text, e.ID); err != nil {
+		return "", err
+	}
 	row, err := findOpenRow(text, e.ID)
 	if err != nil {
 		return "", err
@@ -193,6 +196,47 @@ func EditTrackerRow(text string, e RowEdit) (string, error) {
 	}
 	lines[row.Line] = line
 	return strings.Join(lines, "\n"), nil
+}
+
+// generatedRe finds the marker a tool leaves at the top of a tracker it
+// generates from an outside source, e.g. "<!-- Generated from Plane by
+// goagentic-issues: do not edit. ... -->". generatedSourceRe names the
+// source when the marker does.
+var (
+	generatedRe       = regexp.MustCompile(`(?i)<!--\s*generated\b[^>]*?\bdo not edit`)
+	generatedSourceRe = regexp.MustCompile(`(?i)generated\s+from\s+(.+?)(?:\s+by\b|:|\s*-->|$)`)
+)
+
+// generatedFrom reports whether the tracker is generated from an outside
+// source, and names the source ("" if the marker does not). Only the first
+// ten lines are read, so a row that quotes the marker is not mistaken for it.
+func generatedFrom(text string) (string, bool) {
+	head := strings.SplitN(text, "\n", 11)
+	if len(head) > 10 {
+		head = head[:10]
+	}
+	m := generatedRe.FindString(strings.Join(head, "\n"))
+	if m == "" {
+		return "", false
+	}
+	if src := generatedSourceRe.FindStringSubmatch(m); src != nil {
+		return strings.TrimSpace(src[1]), true
+	}
+	return "", true
+}
+
+// refuseGenerated refuses an edit to a generated tracker: the next sync
+// would overwrite it, so the change belongs at the source.
+func refuseGenerated(text, id string) error {
+	src, ok := generatedFrom(text)
+	if !ok {
+		return nil
+	}
+	where := "at its source"
+	if src != "" {
+		where = "in " + src
+	}
+	return fmt.Errorf("this tracker is generated; change #%s %s (an edit here would be overwritten at the next sync)", strings.TrimPrefix(id, "#"), where)
 }
 
 // trackerHash names a tracker's content, so an edit made from a page can
@@ -292,6 +336,9 @@ var completedDateRe = regexp.MustCompile(`^\d{2}-\d{2}-\d{4}$`)
 // row is not open exactly once, a cell count does not match its header,
 // or the tracker has no Completed table.
 func MoveToCompleted(text, id string, today time.Time) (string, error) {
+	if err := refuseGenerated(text, id); err != nil {
+		return "", err
+	}
 	row, err := findOpenRow(text, id)
 	if err != nil {
 		return "", err

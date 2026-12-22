@@ -642,7 +642,7 @@ document.addEventListener("keydown", e => {
     </div>{{end}}{{end}}</div>
     <div class="tk-nav">
       {{if .BackHref}}<a class="tk-arrow" href="{{.BackHref}}" data-key="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>{{else}}<span class="tk-arrow off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>{{end}}
-      {{if .Row}}<button type="submit" form="doneform" data-key="d" title="Done (d)">Done</button>{{if .Merge}}<button type="button" data-open="merge">Merge</button>{{end}}{{if .Row.Edit}}<button type="button" data-open="do">Change</button>{{end}}{{end}}
+      {{if .Row}}{{if .Row.Edit}}<button type="submit" form="doneform" data-key="d" title="Done (d)">Done</button>{{end}}{{if .Merge}}<button type="button" data-open="merge">Merge</button>{{end}}{{if .Row.Edit}}<button type="button" data-open="do">Change</button>{{end}}{{end}}
       {{if .UndoID}}<button type="submit" form="undoform" data-key="u" title="Undo (u)">Undo</button>{{end}}
       <a class="tk-skip" href="{{if .Row}}{{.SkipNext}}{{else}}{{.Next}}{{end}}" data-key="next">{{if .Row}}Skip{{else}}Next{{end}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
