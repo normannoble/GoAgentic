@@ -33,8 +33,8 @@ An **agent** is a named, persistent collaborator that lives in this repo as mark
 | `/agents:next` | The single next best action across all agents, and why. |
 | `/agents:doctor` | Health review. Finds bloat, stale trackers, missing files. Recommends fixes. Changes nothing. |
 | `/agents:harness` | Show which CLI each agent runs under — peer sessions and ticks — and whether it is installed. Changes nothing. |
-| `/agents:ask <name> "<request>"` | Ask another agent in this workspace. Opens a pane, runs it as a peer, reads its written reply, closes the pane. Herdr only. |
-| `/agents:delegate <name> "<work order>"` | From inside a **lead**: hand a member (an agent whose `context.md` says `lead: <you>`) a work order. It does the work in its own pane under its own autonomy, asks the lead its questions, hands back for review. Herdr only. |
+| `/agents:ask <name> "<request>"` | Ask another agent in this workspace. Opens a pane, runs it as a peer, reads its written reply, closes the pane. Herdr or T3 Code (a thread instead of a pane). |
+| `/agents:delegate <name> "<work order>"` | From inside a **lead**: hand a member (an agent whose `context.md` says `lead: <you>`) a work order. It does the work in its own pane under its own autonomy, asks the lead its questions, hands back for review. Herdr or T3 Code. |
 | `/agents:schedule` | Unattended tasks. `add`, `list`, `remove <id>`, `enable`/`disable <id>`, `status`, `install` (the hourly timer). |
 | `/agents:help <command>` | Details for one command. |
 

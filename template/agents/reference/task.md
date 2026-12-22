@@ -4,7 +4,7 @@ Reference for `agents/CONVENTIONS.md` (the master). Loaded on demand, not at sta
 
 A **peer request** (`reference/peer.md`) asks another agent for a reply: it reads, drafts and answers at L3, and changes nothing. A **delegated task** asks another agent to **do work**: build, write, fix, commit. The agent that issues it is a **lead**. It owns an outcome {{PRINCIPAL}} approved, directs its members to deliver it, answers their questions itself, and brings {{PRINCIPAL}} only what it cannot answer or may not approve.
 
-Everything here is a no-op outside Herdr (`HERDR_ENV` unset), like peer requests.
+Everything here needs Herdr or T3 Code (`reference/t3.md`), like `/agents:ask`, and is a no-op outside both. Work orders stay within one workspace. The protocol they follow (record, identity, no chains) is the master § Agent-to-agent exchanges.
 
 ## 1. Leads and members
 

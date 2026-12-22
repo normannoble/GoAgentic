@@ -30,6 +30,6 @@ You ask one agent in this workspace to do one bounded thing for the agent you cu
 
 ## Rules
 
-- One request per call. No chains (a peer must not `/agents:ask`).
+- One request per call. No chains: an agent answering another agent's request (a peer session, or a request any other binding brought) must not `/agents:ask` or `/agents:delegate` (master § Agent-to-agent exchanges).
 - Do not commit. The file is committed by the caller's session end.
 - Do not add the exchange to any tracker unless the principal says so.

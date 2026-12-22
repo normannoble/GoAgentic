@@ -27,6 +27,7 @@ Read this file when you build a tool that checks workspaces (a doctor, a sweep, 
 | W3 | The shared tools index exists | `agents/tools/INDEX.md` exists | warn | § Tooling |
 | W4 | The instruction file lists the active agents | The `## Agents` table in `CLAUDE.md` (and `AGENTS.md`, `GEMINI.md` if present) names every active agent and no missing one; a retired agent may stay only struck through | warn | § Directory Structure |
 | W5 | The harness is a known one | `harness:` in the workspace frontmatter, and in any `context.md`, is one of `claude`, `codex`, `gemini`, `opencode`, `pi`, `cursor` | warn | § Inheritance |
+| W8 | Addresses and consent are well-formed | `workspace:`, if set, and every name in `accepts-from:` are lowercase letters, digits and `-`; `accepts-from:` is a list and does not name the workspace itself | warn | § Inheritance, § Agent-to-agent exchanges |
 | W6 | Agents do not share a code checkout | No two active agents' `tools.md` or `context.md` name the same repository path outside the workspace, unless it is a `<repo>.wt/<agent>` worktree | warn | § Code Repositories |
 | W7 | One live session per agent | No agent is live in two sessions under the same workspace root at once (including `<name>` beside `<name>-task`). Host check | error | § Session Types |
 
@@ -95,6 +96,7 @@ Read this file when you build a tool that checks workspaces (a doctor, a sweep, 
 | P6 | A lead's load is capped | A lead has at most `task-limit` (default 3) work orders in flight (`open`, `working`, `question`, `review`) | warn | `reference/task.md` |
 | P7 | Work orders point to an outcome | A work order's `outcome:` names an outcome file that exists | warn | `reference/task.md` § 2 |
 | P8 | Outcomes are not stalled | An `outcomes/*.md` with `status: active` has a work order in flight or a `## Next` line | warn | `reference/task.md` § 2 |
+| P10 | Cross-workspace records have consent | A `peer/*.md` whose `from:` is `<workspace>/<Agent>` names a workspace in `accepts-from:`, unless its status is `open` (not yet acted on). A work order (`type: task`) never has such a `from:` | warn | § Agent-to-agent exchanges |
 | P9 | `needs-principal` is reported | Every peer file or work order with `status: needs-principal` is listed for the principal | info | `reference/peer.md`, `reference/task.md` |
 
 ## Conventions (judgement, not rules)
@@ -118,4 +120,5 @@ These have no mechanical check. Each one is listed with the reason it exists, so
 | Soul is short and third person | Voice and temperament, not rules; role says what to do | § soul.md |
 | Names do not signal the domain | An agent may outlive its project | § Naming |
 | One worktree per agent per code repo | Live agents must not move each other's branches | § Code Repositories |
+| Only the principal's own words carry the principal's authority | An agent reporting a decision is not the principal deciding; a route that blurs the two lets any agent approve for the principal | § Agent-to-agent exchanges |
 | Playbook execution modes | The human checkpoints match the stakes of the combined output, whatever each action's level | § Playbooks |

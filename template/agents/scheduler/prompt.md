@@ -78,7 +78,7 @@ For tasks requiring judgment, interpretation, or multi-step reasoning:
 3. Execute the task as the agent would, with full context and judgment available
 4. Track the number of tool calls — if you reach 40 for an agent-mode task, abort that task
 5. After execution, update the task's **Last run** field in `agents/scheduled-tasks.md` to the current ISO 8601 timestamp with timezone
-6. The agent does NOT perform session end protocol — no `memory/sessions/` entry, no action tracker updates, no commit. Instead, if the task did work worth carrying forward (a draft, a flag, a missed-step alert), **append one `UNPROCESSED` entry to `agents/<Agent>/memory/scheduled/inbox.md`** describing what ran, what it produced, and anything needing {{PRINCIPAL}}. The next interactive session drains it. A clean no-op tick (nothing produced) needs no inbox entry — the scheduler log is enough.
+6. The agent does NOT perform session end protocol — no `memory/sessions/` entry, no action tracker updates, no commit. Instead, if the task did work worth carrying forward (a draft, a flag, a missed-step alert), **append one `UNPROCESSED` entry to `agents/<Agent>/memory/scheduled/inbox.md`** (heading `## <YYYY-MM-DD HH:MM> — <task-id> — UNPROCESSED`, then text; create the file if missing) describing what ran, what it produced, and anything needing {{PRINCIPAL}}. The next interactive session drains it. A clean no-op tick (nothing produced) needs no inbox entry — the scheduler log is enough.
 
 ### 6. Log results
 
@@ -103,7 +103,7 @@ Do not commit, push, or perform any cleanup. Exit cleanly.
 - Do not interact with the user — this runs unattended
 - Do not use the `/agents:start` router skill — agent-mode tasks load context directly by reading the agent's files
 - Do not modify the task register beyond updating `Last run` timestamps
-- Do not create, delete, or modify files other than the register (Last run updates) and log files
+- Do not create, delete, or modify files other than the register (Last run updates), log files, and the agent's inbox (step 6)
 - If no tasks are due, log "no tasks due" and exit
 - For direct-mode tasks: read only what the task references, send only what the task specifies
 - For agent-mode tasks: the agent has judgment but still operates within the autonomy ceiling and scheduler policies — no session end protocol, no commits
