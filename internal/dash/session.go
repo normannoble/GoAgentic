@@ -75,16 +75,17 @@ func StartSession(ws *Workspace, a *Agent, task string, now time.Time) (SessionS
 	if p := liveSession(ws, a); p != nil {
 		return SessionStart{Message: fmt.Sprintf("%s already has a live session (%s)", a.Name, sessionWhere(p))}, nil
 	}
-	if useHc(ws) {
-		return SessionStart{}, errors.New("scheduled sessions do not start in the Herdr app yet; use Herdr or T3 Code")
-	}
 	task = strings.Join(strings.Fields(task), " ")
 	t3, space := startsInT3(ws)
 	var (
 		msg string
 		err error
 	)
-	if t3 {
+	if useHc(ws) {
+		// The Herdr app: a new tab in the workspace's Space, as its Start
+		// button opens one, without moving the principal's view.
+		msg, _, err = startInApp(ws, a, "", task)
+	} else if t3 {
 		msg, err = t3LaunchTitled(ws, a, sessionTitle(a, now), scheduledStart(harnessOf(ws, a), a.Name, task))
 	} else {
 		msg, err = launchTask(ws, a, space, true, task)

@@ -253,13 +253,13 @@ func hcNewID(prefix string) string {
 // hcStartArgs is the `hc run` that opens the agent in a new tab of space (a
 // new Space when space is ""): its CLI runs in the user's login shell, which
 // stays open after the CLI exits, as a Herdr tab does.
-func hcStartArgs(ws *Workspace, a *Agent, space, name string) []string {
+func hcStartArgs(ws *Workspace, a *Agent, space, name, task string) []string {
 	harness := harnessOf(ws, a)
 	line := []string{executable(harness)}
 	if m := agentModel(ws, a); m != "" {
 		line = append(line, "--model", shellQuote(m))
 	}
-	line = append(line, shellQuote(startCommand(harness, strings.ToLower(a.Name))))
+	line = append(line, shellQuote(hcStartCommand(harness, a, task)))
 	shell := os.Getenv("SHELL")
 	if shell == "" {
 		shell = "/bin/sh"
@@ -300,8 +300,26 @@ func hcLaunch(ws *Workspace, a *Agent) (string, error) {
 // the dashboard does. It also returns the agent's terminal address when it
 // has one, so the caller can show it.
 func StartInApp(ws *Workspace, a *Agent, space string) (msg, terminal string, err error) {
+	return startInApp(ws, a, space, "")
+}
+
+// hcStartCommand is the agent's start command in the app: the plain start,
+// or a scheduled day session's when task is set.
+func hcStartCommand(harness string, a *Agent, task string) string {
+	if task != "" {
+		return scheduledStart(harness, strings.ToLower(a.Name), task)
+	}
+	return startCommand(harness, strings.ToLower(a.Name))
+}
+
+// startInApp is StartInApp with the scheduled session's task ("" for a
+// plain start).
+func startInApp(ws *Workspace, a *Agent, space, task string) (msg, terminal string, err error) {
 	harness := harnessOf(ws, a)
-	if a.Live != nil && IsHcPane(a.Live.PaneID) {
+	// A scheduled session always opens a new tab: typing into a leftover
+	// shell goes through hc send, which wraps the text in a sender tag when
+	// called from an app terminal, and the shell cannot run that.
+	if a.Live != nil && IsHcPane(a.Live.PaneID) && (task == "" || a.Live.Running) {
 		terminal = hcAddress(a.Live.PaneID)
 		if a.Live.Running {
 			where := "its tab"
@@ -310,7 +328,7 @@ func StartInApp(ws *Workspace, a *Agent, space string) (msg, terminal string, er
 			}
 			return a.Name + " is already running in the Herdr app (" + where + ")", terminal, nil
 		}
-		line := executable(harness) + " " + shellQuote(startCommand(harness, strings.ToLower(a.Name)))
+		line := executable(harness) + " " + shellQuote(hcStartCommand(harness, a, task))
 		if err := hcPrompt(a.Live.PaneID, line); err != nil {
 			return "", "", err
 		}
@@ -325,11 +343,11 @@ func StartInApp(ws *Workspace, a *Agent, space string) (msg, terminal string, er
 		space = hcSpace(ws)
 	}
 	name := strings.ToLower(a.Name)
-	out, err := hcRun(30*time.Second, hcStartArgs(ws, a, space, name)...)
+	out, err := hcRun(30*time.Second, hcStartArgs(ws, a, space, name, task)...)
 	if err != nil && strings.Contains(err.Error(), "name") {
 		// Its name is taken by a live terminal: start it unnamed; the
 		// goagentic.agent label still ties it to the agent.
-		out, err = hcRun(30*time.Second, hcStartArgs(ws, a, space, "")...)
+		out, err = hcRun(30*time.Second, hcStartArgs(ws, a, space, "", task)...)
 	}
 	if err != nil {
 		return "", "", err

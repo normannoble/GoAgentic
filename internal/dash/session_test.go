@@ -158,3 +158,18 @@ esac
 		t.Errorf("calls:\n%s\nwant:\n%s", calls, want)
 	}
 }
+
+// A scheduled day session in the Herdr app opens its tab with the scheduled
+// start command, so the router sees the `scheduled` word and the task.
+func TestHcStartArgsScheduled(t *testing.T) {
+	ws := &Workspace{Root: "/ws"}
+	a := &Agent{Name: "Cora", Title: "CRM"}
+	args := strings.Join(hcStartArgs(ws, a, "spc1", "cora", "Morning run"), " ")
+	if !strings.Contains(args, "/agents:start cora scheduled Morning run") {
+		t.Fatalf("scheduled start missing: %s", args)
+	}
+	plain := strings.Join(hcStartArgs(ws, a, "spc1", "cora", ""), " ")
+	if strings.Contains(plain, "scheduled") {
+		t.Fatalf("plain start carries scheduled: %s", plain)
+	}
+}
