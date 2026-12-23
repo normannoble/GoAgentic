@@ -24,6 +24,7 @@ The gate (`agents/scheduler/tick.sh` → `gate.py`) already decided at least one
 
 For each task in the register:
 - Skip if **Enabled** is `false`
+- Skip if **Execution** is `session`: `tick.sh` starts those itself (`goagentic session`) and stamps their `Last run`; they are not yours to run or log
 - Parse the **Schedule** cron expression (`M H DoM Mon DoW`)
 - **Match the calendar fields** against the current date (not the time):
   - Does the current day-of-week match? (0=Sun, 1=Mon, ..., 5=Fri, 6=Sat)

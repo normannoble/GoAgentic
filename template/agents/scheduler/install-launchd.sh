@@ -13,9 +13,23 @@ set -euo pipefail
 # a task is actually due. An idle hour costs one log line, not a Claude run.
 #
 # This DRAFT is not run automatically. Review it, then run it yourself:
-#   bash agents/scheduler/install-launchd.sh
+#   bash agents/scheduler/install-launchd.sh [--every MINUTES]
+#
+#   --every N   tick every N minutes (5, 10, 15, 20 or 30), on the hour and then every N,
+#               instead of hourly at :07. A `session` task starting at 08:45 needs
+#               --every 15 (or finer). Run again with another value to change it.
 # To remove:
 #   launchctl unload -w ~/Library/LaunchAgents/com.<workspace>.agent-scheduler.plist
+
+EVERY=60
+if [[ "${1:-}" == "--every" ]]; then
+    EVERY="${2:-}"
+    shift 2
+fi
+case "$EVERY" in
+    5|10|15|20|30|60) ;;
+    *) echo "Usage: bash agents/scheduler/install-launchd.sh [--every MINUTES]  (5, 10, 15, 20, 30 or 60)"; exit 2 ;;
+esac
 
 # Resolve workspace root (two levels up from this script) and derive the label from its folder name
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,6 +63,23 @@ fi
 
 mkdir -p "$(dirname "$PLIST")"
 
+# Hourly keeps the :07 slot; a shorter interval fires at :00, :N, :2N ...
+if [[ "$EVERY" == "60" ]]; then
+    SLOTS='    <dict>
+        <key>Minute</key>
+        <integer>7</integer>
+    </dict>'
+    HUMAN="hourly at :07"
+else
+    SLOTS=""
+    for ((m = 0; m < 60; m += EVERY)); do
+        SLOTS+="        <dict><key>Minute</key><integer>$m</integer></dict>"$'\n'
+    done
+    SLOTS="    <array>
+${SLOTS}    </array>"
+    HUMAN="every $EVERY minutes"
+fi
+
 cat > "$PLIST" <<PLIST_EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -64,12 +95,9 @@ cat > "$PLIST" <<PLIST_EOF
         <string>"$TICK" &gt;&gt; "$LOGS_DIR/launchd.out.log" 2&gt;&amp;1</string>
     </array>
 
-    <!-- Fire hourly at :07. launchd runs a missed slot on next wake. -->
+    <!-- Fire $HUMAN. launchd runs a missed slot on next wake. -->
     <key>StartCalendarInterval</key>
-    <dict>
-        <key>Minute</key>
-        <integer>7</integer>
-    </dict>
+$SLOTS
 
     <key>RunAtLoad</key>
     <false/>
@@ -85,6 +113,6 @@ PLIST_EOF
 launchctl load -w "$PLIST"
 
 echo ""
-echo "Installed and loaded. Scheduler fires at :07 every hour (catches up on wake); Claude runs only when a task is due."
+echo "Installed and loaded. Scheduler fires $HUMAN (catches up on wake); the harness runs only when a headless task is due."
 echo "Verify: launchctl list | grep $LABEL"
 echo "Logs:   $LOGS_DIR/cron.log"

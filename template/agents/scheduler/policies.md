@@ -51,6 +51,14 @@ Each task in the register has an **Autonomy ceiling** field (L1-L5). The schedul
 - **No session end protocol:** Agent-mode tasks do not create session memories, update action trackers, or commit. Those are handled at the next interactive session.
 - **Single pass:** The scheduler processes all due tasks in one pass, then exits. It does not wait for responses, poll for results, or schedule follow-up work.
 
+## Session Mode
+
+A task whose Execution is `session` is not run by the scheduler prompt. `tick.sh` only **starts** an interactive session for the agent (`goagentic session`, in Herdr or T3 Code) and stamps `Last run`; everything after that is an ordinary session of that agent, under its own `autonomy.md`, with the task's **Autonomy ceiling** passed in as the cap until {{PRINCIPAL}} speaks. The tick itself still does nothing but start it: no messages, no writes, no commits. The session never wraps itself; {{PRINCIPAL}} does.
+
+- If the agent already has a live session, nothing starts and the day counts as covered.
+- A failed start leaves `Last run` alone, so the next tick retries, until the gate's catch-up window (3 hours past the time) closes.
+- L2/L1 ceilings are skipped, as for any task.
+
 ## Failure Handling
 
 - If a task fails (tool error, missing file, channel not found), log the failure with the error details and move to the next task. Do not retry.

@@ -47,7 +47,7 @@ This gives every project these skills:
 | `/agents:harness` | Show which CLI each agent runs under — peer sessions and ticks — and whether it is installed. Read-only |
 | `/agents:ask` | Ask another agent in the same workspace (Herdr or T3 Code): fresh pane, peer session, written reply, pane closed |
 | `/agents:delegate` | A lead hands one of its members a work order (Herdr or T3 Code): the member does the work in its own pane under its own autonomy, asks the lead its questions, hands back for review |
-| `/agents:schedule` | Unattended tasks: `add`, `list`, `remove`, `enable`, `disable`, `status`, `install` the hourly launchd/cron timer. A gate script runs Claude only when a task is due |
+| `/agents:schedule` | Unattended tasks: `add`, `list`, `remove`, `enable`, `disable`, `status`, `install` the launchd/cron/systemd timer (hourly, or `--every 15`). A gate script runs Claude only when a task is due; a `session` task starts the agent's own session in Herdr or T3 Code instead |
 
 Then, in the repo where you want agents:
 
@@ -337,7 +337,11 @@ Ticks and peer sessions never commit, never send anything, and stay at autonomy 
 
 ### Scheduler
 
-`/agents:init` copies `agents/scheduler/` and a task register `agents/scheduled-tasks.md` into the workspace. `/agents:schedule add` writes a task (agent, cron-style time, mode, instructions); `/agents:schedule install` starts an hourly launchd (macOS) or cron timer. Each hour `tick.sh` runs a gate that checks the register and starts Claude only when a task is due, so an idle hour costs nothing. Results land in the agent's inbox.
+`/agents:init` copies `agents/scheduler/` and a task register `agents/scheduled-tasks.md` into the workspace. `/agents:schedule add` writes a task (agent, cron-style time, mode, instructions); `/agents:schedule install` starts a launchd (macOS), cron or systemd user timer (Linux), hourly at :07 by default or every 5 to 30 minutes with `--every N`. Each tick `tick.sh` runs a gate that checks the register, so an idle tick costs nothing. A `direct` or `agent` task starts Claude headlessly, and its results land in the agent's inbox. A `session` task starts the agent as an interactive session, in a Herdr tab or a T3 Code thread titled `<Name> - DD-MM`, running `/agents:start <Name> scheduled <task>`: Iris can be up at 07:00 and Cora at 08:45 (`--every 15`). Nothing starts if the agent already has a live session. `goagentic session <Name> "<task>"` is the command the tick uses.
+
+### Messaging a live agent
+
+`goagentic send <Name> "<message>" --from <Sender>` types a message into that agent's live Herdr pane or T3 Code thread, found by name each time. If the session is busy, or the agent has none, the message waits in its `memory/scheduled/inbox.md` as an `UNPROCESSED` entry (the agent drains it at its next start), and `goagentic send --flush` (every scheduler tick runs it when something is held; or run it from a timer) tells the session once it is idle, in one message listing what waited. A message carries its sender's authority, never yours. Protocol: `template/agents/reference/peer.md`, § Messages to a live session.
 
 ### Herdr
 

@@ -2,7 +2,7 @@
 description: Start a workspace agent by name and become it for the session. Use /agents:start <name>, /agents:start <name> <topic>, /agents:start <name> close, /agents:start <name> peer <file> (peer session, used by /agents:ask), or /agents:start <name> task <file> (delegated task, used by /agents:delegate). To list agents use /agents:list; for the org board /agents:status; for the one next move /agents:next.
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(date), Bash(echo:*), Bash(ls), Bash(herdr agent rename:*), Bash(herdr pane rename:*), Bash(herdr tab rename:*), Bash(herdr agent list:*), mcp__t3-code__t3_thread_update, AskUserQuestion
-argument-hint: <name> [topic | close | peer <file> | task <file>]
+argument-hint: <name> [topic | close | peer <file> | task <file> | scheduled <task>]
 ---
 
 # /agents:start — Agent Router
@@ -37,6 +37,7 @@ These moved to their own commands. Say so in one line — e.g. "`/agents:start l
 4. After startup, handle the remaining arguments as the agent would:
    - If remaining args are `peer <file>` → this is a **peer session** (see below). Do not run the full startup; run the trimmed one
    - If remaining args are `task <file>` → this is a **task session** (see below)
+   - If remaining args begin with `scheduled` → this is a **scheduled day session**: the scheduler (`Execution: session`, `goagentic session`) started you with nobody at the keyboard. Run the full startup as for a human session, but do not rename the T3 thread (the scheduler titled it `<Name> - DD-MM`). The text after `scheduled` is your task, with the autonomy ceiling it names: treat it as the agreed session focus, work on it at once within that ceiling and your own `autonomy.md` until the principal speaks, never wrap by yourself, and end your turn when the task is done or needs the principal. Say in the declaration that you were started by the schedule
    - If remaining args are `close` or `end` or `wrap up` → execute **Session End Protocol** (defined in `agents/CONVENTIONS.md` § Session End Protocol)
    - If no remaining args → execute **Session Priority Declaration** (defined in `agents/CONVENTIONS.md` § Session Priority Declaration)
    - If remaining args contain a topic → address it directly
@@ -78,7 +79,7 @@ Do not start work on a tracker item (opening email, checking a ticket) before th
 1. Run `date` to establish the current date, time, and day of week. Then run `echo "HERDR_ENV=$HERDR_ENV PANE=$HERDR_PANE_ID TAB=$HERDR_TAB_ID T3=$T3CODE_CLI_PATH HC=$HC_TERMINAL_ID"` — you cannot see environment variables without this; always run it
    - **Herdr** (the echo shows `HERDR_ENV=1`): read `title:` from the agent's `context.md`, then run `herdr agent rename "$HERDR_PANE_ID" <name lowercased>` and `herdr pane rename "$HERDR_PANE_ID" "<Name> - <title>"`, then `herdr tab rename "$HERDR_TAB_ID" "<Name> - <title>"` (human sessions only; a peer or task session never renames the tab, it sits in the caller's tab). Ignore errors (e.g. the name is taken by another live pane — then use `<name>-2` and mention it once). If the agent rename returns `agent_launch_pending`, Herdr refuses renames until this session's first turn has ended, so waiting or retrying now cannot work: run the same `herdr agent rename` again, silently, as the first tool call of your next turn (the pane and tab renames are not affected). Report it once, in the block after step 18, not here. If the echo shows `HERDR_ENV=` (empty), skip this line silently
    - **Herdr app** (`HC=` set: the session runs in a herdr-core terminal, the Herdr desktop app's): human sessions only, read `title:` from `context.md` and run `hc label "$HC_TERMINAL_ID" "goagentic.tab=<Name> - <title>"`. Only the app can rename its tabs; its `goagentic-tabs` mod (`integrations/herdr-app/` in the framework repo) names the tab from this label once, unless someone already named it. Ignore errors. A peer or task session never sets it
-   - **T3 Code** (`HERDR_ENV=` empty and `T3=` set): human sessions only, rename this thread to `"<Name> - <title>"` with T3's thread tool (`t3_thread_update`, `action: rename`, no thread id, so it renames the calling thread; the MCP prefix differs per harness). If the tool is not available, skip silently. A peer or task thread was already titled by its caller; never rename it. See `${CLAUDE_PLUGIN_ROOT}/template/agents/reference/t3.md`
+   - **T3 Code** (`HERDR_ENV=` empty and `T3=` set): human sessions only (not a scheduled day session, whose thread the scheduler already titled `<Name> - DD-MM`), rename this thread to `"<Name> - <title>"` with T3's thread tool (`t3_thread_update`, `action: rename`, no thread id, so it renames the calling thread; the MCP prefix differs per harness). If the tool is not available, skip silently. A peer or task thread was already titled by its caller; never rename it. See `${CLAUDE_PLUGIN_ROOT}/template/agents/reference/t3.md`
 2. Read `agents/CONVENTIONS.md` (master first if it `extends` one — see Conventions inheritance above)
 3. Read `soul.md`
 4. Read `name.md`

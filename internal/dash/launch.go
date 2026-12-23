@@ -194,13 +194,29 @@ func LaunchPlan(ws *Workspace, a *Agent, herdrWorkspace string) (summary string,
 // launchPlan is LaunchPlan; background opens the agent without moving the
 // principal's Herdr view (the web page's Start button).
 func launchPlan(ws *Workspace, a *Agent, herdrWorkspace string, background bool) (summary string, steps []LaunchStep) {
+	return launchPlanTask(ws, a, herdrWorkspace, background, "")
+}
+
+// scheduledStart is the start command of a scheduled day session: the
+// router's `scheduled` word, then the task text (conventions § Session Types).
+func scheduledStart(harness, name, task string) string {
+	return strings.TrimSpace(startCommand(harness, name) + " scheduled " + task)
+}
+
+// launchPlanTask is launchPlan for a scheduled day session when task is set:
+// the agent starts with the `scheduled` word and the task text.
+func launchPlanTask(ws *Workspace, a *Agent, herdrWorkspace string, background bool, task string) (summary string, steps []LaunchStep) {
 	harness := harnessOf(ws, a)
 	name := strings.ToLower(a.Name)
 	var agentArgs []string
 	if m := agentModel(ws, a); m != "" {
 		agentArgs = []string{"--model", m}
 	}
-	agentArgs = append(agentArgs, startCommand(harness, name))
+	if task != "" {
+		agentArgs = append(agentArgs, scheduledStart(harness, name, task))
+	} else {
+		agentArgs = append(agentArgs, startCommand(harness, name))
+	}
 	start := func(pane string) []string {
 		return append([]string{"agent", "start", name, "--kind", harness, "--pane", pane, "--"}, agentArgs...)
 	}
@@ -319,13 +335,17 @@ func spaceOf(roots map[string]string, root string) string {
 }
 
 func launch(ws *Workspace, a *Agent, space string, background bool) (string, error) {
+	return launchTask(ws, a, space, background, "")
+}
+
+func launchTask(ws *Workspace, a *Agent, space string, background bool, task string) (string, error) {
 	if os.Getenv("HERDR_ENV") != "1" && os.Getenv("HERDR_BIN_PATH") == "" {
 		if _, err := lookPath("herdr"); err != nil {
 			return "", ErrNoHerdr
 		}
 	}
 	bin := herdrBin()
-	summary, steps := launchPlan(ws, a, space, background)
+	summary, steps := launchPlanTask(ws, a, space, background, task)
 	newPane := ""
 	for _, step := range steps {
 		args := step.Args

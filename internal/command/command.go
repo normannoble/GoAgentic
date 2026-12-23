@@ -80,6 +80,8 @@ func NewRootCommand(in io.Reader, out io.Writer, errOut io.Writer) *cobra.Comman
 	root.AddCommand(newInitCommand())
 	root.AddCommand(newDashCommand())
 	root.AddCommand(newHerdrCommand())
+	root.AddCommand(newSendCommand())
+	root.AddCommand(newSessionCommand())
 	return root
 }
 
