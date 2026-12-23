@@ -153,6 +153,16 @@ func t3Close(pane string) error {
 // t3Launch starts the agent in a new T3 thread of the workspace's project,
 // titled the way the router titles a human session.
 func t3Launch(ws *Workspace, a *Agent) (string, error) {
+	title := a.Name
+	if a.Title != "" {
+		title += " - " + a.Title
+	}
+	return t3LaunchTitled(ws, a, title, startCommand(harnessOf(ws, a), a.Name))
+}
+
+// t3LaunchTitled starts the agent in a new T3 thread with this title and
+// first message; a scheduled day session titles it "<Name> - DD-MM".
+func t3LaunchTitled(ws *Workspace, a *Agent, title, cmd string) (string, error) {
 	bin, err := t3Bin()
 	if err != nil {
 		return "", err
@@ -161,11 +171,6 @@ func t3Launch(ws *Workspace, a *Agent) (string, error) {
 	if err := t3CanStart(harness); err != nil {
 		return "", fmt.Errorf("%s cannot start in T3 Code: %w", a.Name, err)
 	}
-	title := a.Name
-	if a.Title != "" {
-		title += " - " + a.Title
-	}
-	cmd := frameworkCommand(harness, "start") + " " + a.Name
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, bin, "thread", "start", "--title", title, ws.Root, cmd).CombinedOutput()

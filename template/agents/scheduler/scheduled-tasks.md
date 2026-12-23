@@ -15,6 +15,7 @@ See `agents/scheduler/policies.md` for the safety constraints that apply to ever
 
 - **`direct`** — the scheduler reads the task description and referenced files and executes mechanically. No agent context loaded. Low token cost. For templated, repeatable tasks that need no judgment.
 - **`agent`** — the scheduler loads the agent's trimmed tick context (see `agents/CONVENTIONS.md` § Session Types) and executes with judgment. Full context load. For tasks that need interpretation or multi-step reasoning.
+- **`session`** — the scheduler starts an interactive day session for the agent at the scheduled time, in Herdr or T3 Code (`goagentic session`), running `/agents:start <Agent> scheduled <Task>`. Not headless: a full session that stays open for {{PRINCIPAL}}, who wraps it. Use it when an agent should already be up at 07:00. `Task` is the agent's first instruction; the `Autonomy ceiling` caps it until {{PRINCIPAL}} speaks. Skipped (the day counts as covered) if the agent already has a live session; given up if the time is more than 3 hours past. The timer must tick often enough for the time: `--every 15` for 08:45. Needs the `goagentic` CLI and a running Herdr or T3 Code.
 
 ## Tasks
 

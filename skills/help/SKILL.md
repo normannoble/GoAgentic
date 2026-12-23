@@ -35,7 +35,7 @@ An **agent** is a named, persistent collaborator that lives in this repo as mark
 | `/agents:harness` | Show which CLI each agent runs under — peer sessions and ticks — and whether it is installed. Changes nothing. |
 | `/agents:ask <name> "<request>"` | Ask another agent in this workspace. Opens a pane, runs it as a peer, reads its written reply, closes the pane. Herdr or T3 Code (a thread instead of a pane). |
 | `/agents:delegate <name> "<work order>"` | From inside a **lead**: hand a member (an agent whose `context.md` says `lead: <you>`) a work order. It does the work in its own pane under its own autonomy, asks the lead its questions, hands back for review. Herdr or T3 Code. |
-| `/agents:schedule` | Unattended tasks. `add`, `list`, `remove <id>`, `enable`/`disable <id>`, `status`, `install` (the hourly timer). |
+| `/agents:schedule` | Unattended tasks. `add`, `list`, `remove <id>`, `enable`/`disable <id>`, `status`, `install` (the timer, hourly or `--every 15`). A `session` task starts an agent in Herdr or T3 Code at a set time. |
 | `/agents:help <command>` | Details for one command. |
 
 **Dashboard (outside Claude):** `goagentic dash` shows every agent's next item, harness, health and what waits on you, with no session running; `enter` opens an agent in its harness, `c` changes the harness. `goagentic dash --fleet` shows every workspace under `~/agents`, one row each. In Herdr, `prefix+a` opens the dashboard and `prefix+shift+a` the fleet. Install or update it with `curl -fsSL https://raw.githubusercontent.com/normannoble/GoAgentic/main/install.sh | sh -s -- --dash`.
@@ -46,9 +46,9 @@ An **agent** is a named, persistent collaborator that lives in this repo as mark
 2. **Each working session:** `/agents:start <name>` (or with a topic). Do the work. `/agents:wrap` when done (or `/agents:close` to also clear the context).
 3. **When you do not know where to go:** `/agents:status` for the whole board, `/agents:next` for the one move. Or, without starting anything, the dashboard (`prefix+a` in Herdr, or `goagentic dash`).
 4. **Once a week or so:** `/agents:doctor`. Run the commands it gives you.
-5. **When one agent needs another:** `/agents:ask <name> "<request>"` from inside the asking agent's session. Same workspace only. The reply lands in `agents/<Name>/peer/`.
+5. **When one agent needs another:** `/agents:ask <name> "<request>"` from inside the asking agent's session. Same workspace only. The reply lands in `agents/<Name>/peer/`. To tell a live agent something that needs no reply, run `goagentic send <name> "<message>" --from <you>` in a terminal: it is typed into the agent's session when idle, else held in its inbox.
 6. **When you want one agent to run the others:** make it a lead. Give each member `lead: <Lead>` in its `context.md`, agree an outcome with the lead, and it hands out the work with `/agents:delegate`, answers what it can and brings you the rest. See `template/agents/reference/task.md`.
-7. **For work that should happen without you:** `/agents:schedule add`, then `/agents:schedule install` once. A timer checks every hour and runs Claude only when a task is due. Results land in the agent's inbox and surface at its next start.
+7. **For work that should happen without you:** `/agents:schedule add`, then `/agents:schedule install` once. A timer checks every hour (or every 15 minutes) and runs Claude only when a task is due. Results land in the agent's inbox and surface at its next start.
 8. **Inside a session, three shorthands:** `#N?` asks what item N needs from you (with a recommendation, or who it really waits on); `mine?` lists everything in that agent's tracker waiting on you, quickest first; `sweep` runs the full tracker pass now: the agent fixes what it can, then shows you one table of changes and one batch of questions. Each agent also proposes a sweep itself once a week.
 
 Always run these from the workspace root (the folder that holds `agents/`).
